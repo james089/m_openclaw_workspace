@@ -5,6 +5,8 @@ description: 通过键盘快捷键给微信联系人发送消息。触发条件�
 
 # WeChat 发送消息
 
+> 坐标不要写死。优先用**当前微信窗口几何**按比例计算输入框点击点；如果微信全屏/最大化，这也等价于屏幕比例。
+
 ## 快速开始
 
 ```bash
@@ -23,8 +25,13 @@ DISPLAY=:0 xte "key Down" && sleep 0.2
 # 4. Enter 打开聊天
 DISPLAY=:0 xte "key Return" && sleep 0.6
 
-# 5. 点击输入框拿焦点（本机 1438x740 可点约 (700,700)）
-xdotool mousemove 700 700 click 1 && sleep 0.2
+# 5. 点击输入框拿焦点（用窗口几何按比例算坐标，更稳）
+WIN=$(xdotool getactivewindow)
+read X0 Y0 W H < <(xdotool getwindowgeometry --shell "$WIN" | awk -F= '/^(X|Y|WIDTH|HEIGHT)=/{print $2}' | xargs)
+# 输入框点击点：x=50%，y=90%（可调 88~93）
+X=$((X0 + W/2))
+Y=$((Y0 + H*90/100))
+xdotool mousemove $X $Y click 1 && sleep 0.2
 
 # 6. 输入消息并发送（中文需切换输入法；英文可直接发）
 xdotool type "Hello" && sleep 0.2
@@ -38,7 +45,7 @@ DISPLAY=:0 xte "key Return"
 3. 输入联系人名称（建议拼音/备注名）
 4. `Down` → 选中搜索结果里的目标联系人（更稳）
 5. `Enter` → 打开聊天窗口
-6. 点击底部输入框（例如本机 1438×740 时可点 **(700,700)**）确保焦点在输入框
+6. 点击底部输入框确保焦点在输入框（推荐用窗口几何按比例计算点击点：x=50%，y=90%）
 7. （可选）`Escape` → 仅在搜索下拉/侧边菜单/弹窗抢焦点时按一下关闭
 8. `xdotool type "消息内容"` → 输入消息（中文需系统已切到中文输入法）
 9. `Enter` → 发送消息
@@ -54,8 +61,9 @@ DISPLAY=:0 xte "key Return"
 - **搜索后直接 Enter 可能进错页面**：某些 UI 状态下，搜索后 `Enter` 会打开“Official Accounts”等默认项。更稳做法：搜索后先按 `Down` 选中结果，再 `Enter`。
 - **一定要点输入框拿到焦点**：进入聊天后，键盘焦点可能不在底部输入框，导致 `xdotool type`/粘贴都“看起来没生效”。建议固定点击输入框再输入。
 - **中文输入**：`xte` 不支持直接输入中文；使用 `xdotool type` 时需系统已切到中文输入法。
-- **坐标是分辨率相关的**：本机常见桌面为 **1438×740**，实测输入框点击点约 **(700, 700)** 才能稳定聚焦（之前的 y>740 坐标必然无效）。
-- **快速取坐标**：把鼠标移到目标位置后运行：`xdotool getmouselocation --shell`。
+- **坐标是分辨率/窗口布局相关的**：不要写死 (700,700)。推荐按当前**微信窗口几何**计算：`x = 50%`, `y = 90%`（y 可在 88%~93% 微调）。
+- **快速取坐标**：把鼠标移到目标位置后运行 `xdotool getmouselocation --shell`。
+- **快速取窗口几何**：`xdotool getactivewindow getwindowgeometry --shell`。
 
 ## 常见问题
 
