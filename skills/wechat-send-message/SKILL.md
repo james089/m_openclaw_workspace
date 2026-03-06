@@ -10,8 +10,13 @@ description: 通过键盘快捷键给微信联系人发送消息。触发条件�
 ## 快速开始
 
 ```bash
-# 0. 先点击一次微信窗口，确保接收键盘
-xdotool mousemove 300 120 click 1 && sleep 0.2
+# 0. 激活微信窗口（尽量不用点左上角，避免误触“+ Add Contacts”）
+# 尝试通过窗口标题激活；失败再点聊天区域的安全空白处。
+xdotool search --onlyvisible --name 'WeChat|微信|Weixin' windowactivate --sync windowraise || true
+# 安全点击：聊天区域中部（避免搜索框和“+”按钮）
+xdotool mousemove 900 350 click 1 && sleep 0.2
+# 保险：关闭可能弹出的 Add Contacts/菜单
+DISPLAY=:0 xte "key Escape" && sleep 0.1
 
 # 1. 调出搜索框
 DISPLAY=:0 xte "keydown Control_L" "key f" "keyup Control_L" && sleep 0.3
@@ -40,7 +45,7 @@ DISPLAY=:0 xte "key Return"
 
 ## 完整流程
 
-1. **激活窗口**：点击微信窗口
+1. **激活窗口**：优先用 `xdotool ... windowactivate --sync windowraise` 激活；如果要点击，点聊天区域中部空白处，避免左上角搜索框和“+”
 2. `Ctrl+F` → 打开搜索框
 3. 输入联系人名称（建议拼音/备注名）
 4. `Down` → 选中搜索结果里的目标联系人（更稳）
@@ -60,6 +65,7 @@ DISPLAY=:0 xte "key Return"
 - **Enter 键**：既是“确认打开聊天”也是“发送消息”，非常方便。
 - **搜索后直接 Enter 可能进错页面**：某些 UI 状态下，搜索后 `Enter` 会打开“Official Accounts”等默认项。更稳做法：搜索后先按 `Down` 选中结果，再 `Enter`。
 - **一定要点输入框拿到焦点**：进入聊天后，键盘焦点可能不在底部输入框，导致 `xdotool type`/粘贴都“看起来没生效”。建议固定点击输入框再输入。
+- **避免误触 Add Contacts**：不要点击左上角搜索框附近（尤其“+”按钮）。
 - **中文输入**：`xte` 不支持直接输入中文；使用 `xdotool type` 时需系统已切到中文输入法。
 - **坐标是分辨率/窗口布局相关的**：不要写死 (700,700)。推荐按当前**微信窗口几何**计算：`x = 50%`, `y = 90%`（y 可在 88%~93% 微调）。
 - **快速取坐标**：把鼠标移到目标位置后运行 `xdotool getmouselocation --shell`。
