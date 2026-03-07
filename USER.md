@@ -6,6 +6,7 @@ _Learn about the person you're helping. Update this as you go._
 - **What to call them: BearCat**
 - **Pronouns:** _(optional)_
 - **Timezone: US CST**
+- **Location: Smyrna, TN**
 - **Notes: He like thinking deep!**
 
 ## Context

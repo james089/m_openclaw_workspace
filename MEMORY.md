@@ -24,6 +24,8 @@
 - 虚拟机：VMware 运行的 Ubuntu
 - 浏览器自动化正常（profile=openclaw）
 - exec 需要 elevated=true 模式才能绕过部分审批
+- Discord 频道：`1479566405006262396` (#general, OpenClawServer)
+- 早报发送需要指定 `channelId: "1479566405006262396"`
 
 ## 待补充
 
